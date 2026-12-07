@@ -488,12 +488,14 @@ def page_contact():
       <a class="ccard reveal" href="{c['linkedin_company']}" target="_blank" rel="noopener"><span class="ic">{icon('linkedin')}</span><span><small>Social Media</small><span>LinkedIn</span></span></a>
       <div class="ccard reveal" style="background:var(--amber-soft);border-color:#f8dfa8"><span class="ic" style="background:#fff;color:#b46e00">{icon('coffee')}</span><span><small>Culture over coffee</small><span>Happy to chat, no strings attached</span></span></div>
     </div>
-    <form class="form reveal" action="https://formsubmit.co/{c['email']}" method="POST">
+    <form class="form reveal" id="contact-form" action="https://api.web3forms.com/submit" method="POST">
       <div class="success" id="sent">Thanks for reaching out! We'll get back to you soon.</div>
-      <input type="hidden" name="_subject" value="New enquiry from cultureeats.co">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_next" value="{SITE_URL}/contact/?sent=1#sent">
-      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+      <div class="error-msg" id="form-error">Sorry, the message couldn't be sent. Please email us at {c['email']}.</div>
+      <input type="hidden" name="access_key" value="0912a3a2-2bd2-437a-8c30-e75891100dd3">
+      <input type="hidden" name="subject" value="New enquiry from cultureeats.co">
+      <input type="hidden" name="from_name" value="cultureeats.co website">
+      <input type="hidden" name="redirect" value="{SITE_URL}/contact/?sent=1#sent">
+      <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
       <div class="row">
         <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" required autocomplete="name"></div>
         <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" name="email" required autocomplete="email"></div>
