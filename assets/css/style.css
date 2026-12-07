@@ -251,6 +251,8 @@ a.ccard:hover{border-color:var(--blue-500);color:inherit}
 .form-note{font-size:.85rem;color:var(--ink-3);margin:14px 0 0}
 .success{display:none;background:#e9f8ef;border:1px solid #bfe8cf;color:#17643a;border-radius:12px;padding:14px 16px;margin-bottom:18px;font-weight:500}
 .success.show{display:block}
+.error-msg{display:none;background:#fdecec;border:1px solid #f5c2c2;color:#8a1f1f;border-radius:12px;padding:14px 16px;margin-bottom:18px;font-weight:500}
+.error-msg.show{display:block}
 
 /* about */
 .about-quote{text-align:center;max-width:880px;margin:0 auto}
