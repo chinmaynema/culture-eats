@@ -60,6 +60,25 @@
     });
   }
 
+  // contact form: send in the background and show the result
+  var form = document.getElementById('contact-form');
+  if (form && window.fetch && window.FormData) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = form.querySelector('button[type=submit]');
+      var ok = document.getElementById('sent'), err = document.getElementById('form-error');
+      ok.classList.remove('show'); err.classList.remove('show');
+      btn.disabled = true; btn.style.opacity = '.6';
+      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.success) { ok.classList.add('show'); form.reset(); } else { err.classList.add('show'); }
+        })
+        .catch(function () { err.classList.add('show'); })
+        .then(function () { btn.disabled = false; btn.style.opacity = ''; ok.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    });
+  }
+
   // contact success message
   if (location.search.indexOf('sent=1') > -1) {
     var s = document.getElementById('sent'); if (s) s.classList.add('show');
