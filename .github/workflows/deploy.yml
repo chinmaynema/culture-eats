@@ -1,0 +1,52 @@
+name: Build and deploy site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # One-time: copy the founder photo from the old Wix site into the repo
+      - name: Fetch founder photo if missing
+        run: |
+          if [ ! -f assets/img/chinmay-nema.jpg ]; then
+            curl -fsSL -o assets/img/chinmay-nema.jpg "https://static.wixstatic.com/media/a3e6a9_0cf88c06472c4842940e4a150812302b~mv2.jpg/v1/fill/w_800,h_1000,al_c,q_85/chinmay.jpg"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add assets/img/chinmay-nema.jpg
+            git commit -m "Add founder photo"
+            git push
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install markdown
+      - run: python build.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
