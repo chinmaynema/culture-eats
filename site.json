@@ -1,0 +1,27 @@
+{
+  "url": "https://www.cultureeats.co",
+  "version": "1",
+  "description": "culture eats helps startup founders build the right environment, mindset and processes at their startup: values, rituals, performance processes and culture metrics.",
+  "founder_photo_fallback": "https://static.wixstatic.com/media/a3e6a9_0cf88c06472c4842940e4a150812302b~mv2.jpg/v1/fill/w_800,h_1000,al_c,q_85/chinmay.jpg",
+  "contact": {
+    "email": "hello.cultureeats@gmail.com",
+    "phone": "+91-8853096709",
+    "linkedin_company": "https://www.linkedin.com/company/cultureeats/",
+    "linkedin_founder": "https://www.linkedin.com/in/chinmay-nema/"
+  },
+  "images": {
+    "home_hero": "photo-1522071820081-009f0129c71c",
+    "home_band": "photo-1600880292089-90a7e086ee0c",
+    "cta": "photo-1582213782179-e0d53f98f2ca",
+    "services_hero": "photo-1758873269035-aae0e1fd3422",
+    "about_hero": "photo-1758691737492-48e8fdd336f7",
+    "about_belief": "photo-1531545514256-b1400bc00f31",
+    "contact_hero": "photo-1590650046871-92c887180603"
+  },
+  "giscus": {
+    "repo": "",
+    "repo_id": "",
+    "category": "Announcements",
+    "category_id": ""
+  }
+}
