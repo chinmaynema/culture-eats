@@ -15,6 +15,7 @@ date: 2026-12-08
 categories: Culture Foundations
 image: photo-1522071820081-009f0129c71c
 image_alt: Short description of the photo
+description: One or two sentences (under 160 characters) that Google shows under the title
 ---
 
 First paragraph of the post...
@@ -29,7 +30,8 @@ First paragraph of the post...
 > <cite>Who said it</cite>
 ```
 
-4. Click **Commit changes**. The site updates in about a minute.
+4. Optional, for Google: add a `seo_title:` line if you want the title in search results to differ from the post's heading.
+5. Click **Commit changes**. The site updates in about a minute.
 
 **Categories** in use: Culture Foundations, Values & Behaviours, Communication, Rituals & Habits, Team & Engagement, Performance & Growth, Measuring Culture. Separate several with commas. A new name automatically creates a new category page.
 
