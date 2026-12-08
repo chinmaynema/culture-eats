@@ -400,7 +400,6 @@ def footer():
         </ul>
         <div class="foot-social" style="margin-top:16px">
           <a href="{c['linkedin_company']}" aria-label="culture eats on LinkedIn" target="_blank" rel="noopener">{icon('linkedin')}</a>
-          <a href="/feed.xml" aria-label="Blog RSS feed">{icon('rss')}</a>
         </div>
       </div>
     </div>
@@ -477,7 +476,7 @@ def page_home():
     </div>
     <div class="hero-visual reveal">
       <span class="blob"></span><span class="blob2"></span>
-      <div class="photo"><img src="{unsplash(img['home_hero'], 1200)}" alt="A startup team gathered around a laptop" fetchpriority="high"></div>
+      <div class="photo"><img src="{unsplash(img['home_hero'], 1200)}" alt="A smiling team of young colleagues" fetchpriority="high"></div>
       <div class="float-card"><span class="ic">{icon('star')}</span><p><strong>Trusted by founders</strong>Apna Mart · Seekho · Turnip</p></div>
     </div>
   </div>
