@@ -21,13 +21,18 @@ CFG = json.loads((ROOT / "site.json").read_text())
 SITE_URL = CFG["url"].rstrip("/")
 YEAR = dt.date.today().year
 
-FOUNDER_LOCAL = ROOT / "assets/img/chinmay-nema.jpg"
-FOUNDER_IMG = "/assets/img/chinmay-nema.jpg" if FOUNDER_LOCAL.exists() else CFG["founder_photo_fallback"]
+FOUNDER_IMG = "/assets/img/chinmay-nema.webp"
+FOUNDER_AVATAR = "/assets/img/chinmay-nema-avatar.webp"
 
 
 def unsplash(pid, w=1600, h=None):
+    """Image URL for a stock photo id: 'pexels:12345' (Pexels) or 'photo-...' (Unsplash)."""
     if pid.startswith("/") or pid.startswith("http"):
         return pid
+    if pid.startswith("pexels:"):
+        n = pid.split(":", 1)[1]
+        q = f"https://images.pexels.com/photos/{n}/pexels-photo-{n}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w={w}"
+        return q + (f"&h={h}" if h else "")
     q = f"https://images.unsplash.com/{pid}?auto=format&fit=crop&w={w}&q=80"
     if h:
         q += f"&h={h}"
@@ -129,6 +134,22 @@ POST_SEO = {
 }
 
 
+# Cover photos for posts (overrides the 'image:' line in each post file).
+POST_IMAGES = {
+    'involve-your-team-in-building-the-org-culture': ('pexels:4623462', 'A team discussing ideas on a wall of sticky notes'),
+    'the-right-performance-review-process-for-your-startup': ('pexels:4308164', 'Two colleagues discussing notes at a wooden table'),
+    'use-catchphrases-to-build-org-culture': ('pexels:4623488', 'A team writing ideas on a glass board'),
+    'make-org-culture-a-daily-habit-at-your-startup': ('pexels:16323438', 'A team working on laptops in an open office'),
+    'do-you-measure-your-org-culture': ('pexels:7413857', 'Colleagues in a brainstorming session'),
+    'founders-willingness-to-build-a-culture': ('pexels:4623507', 'Colleagues shaking hands across a meeting table'),
+    'when-is-the-right-time-to-focus-on-culture': ('pexels:18067562', 'A small team working together on a laptop'),
+    'there-s-nothing-called-over-communication': ('pexels:7413887', 'Colleagues laughing together in a meeting'),
+    'culture-is-more-than-just-a-good-work-environment': ('pexels:7658270', 'Three colleagues smiling in the office'),
+    'how-to-define-ideal-values-behaviours-for-your-org': ('pexels:7580826', 'Colleagues in a discussion in the office'),
+    'use-product-thinking-to-build-your-org-culture': ('pexels:4623464', 'A colleague mapping ideas on a sticky-note wall'),
+}
+
+
 def parse_post(path):
     raw = path.read_text(encoding="utf-8")
     m = re.match(r"^---\n(.*?)\n---\n(.*)$", raw, re.S)
@@ -139,6 +160,8 @@ def parse_post(path):
             meta[k.strip()] = v.strip()
     body = m.group(2).strip()
     meta["slug"] = path.stem
+    if path.stem in POST_IMAGES:
+        meta["image"], meta["image_alt"] = POST_IMAGES[path.stem]
     if path.stem in POST_SEO:
         meta.setdefault("seo_title", POST_SEO[path.stem][0])
         meta.setdefault("description", POST_SEO[path.stem][1])
@@ -240,7 +263,7 @@ def person_schema():
         "name": "Chinmay Nema",
         "jobTitle": "Founder, culture eats",
         "url": SITE_URL + "/about/",
-        "image": SITE_URL + "/assets/img/chinmay-nema.jpg",
+        "image": SITE_URL + FOUNDER_IMG,
         "worksFor": {"@id": ORG_ID},
         "sameAs": [CFG["contact"]["linkedin_founder"]],
         "knowsAbout": ["Organisational culture", "Startup culture", "Building teams at startups"],
@@ -412,7 +435,7 @@ def cta_band():
 def founder_block(heading_tag="h2"):
     c = CFG["contact"]
     return f"""<div class="founder">
-  <div class="portrait reveal"><img src="{FOUNDER_IMG}" alt="Chinmay Nema, Founder, culture eats" loading="lazy"></div>
+  <div class="portrait reveal"><img src="{FOUNDER_IMG}" alt="Chinmay Nema, Founder, culture eats" width="520" height="650" loading="lazy"></div>
   <div class="reveal">
     <span class="eyebrow">Founder</span>
     <{heading_tag}>Chinmay Nema</{heading_tag}>
@@ -454,7 +477,7 @@ def page_home():
     </div>
     <div class="hero-visual reveal">
       <span class="blob"></span><span class="blob2"></span>
-      <div class="photo"><img src="{unsplash(img['home_hero'], 1200)}" alt="A startup team working together around a laptop" fetchpriority="high"></div>
+      <div class="photo"><img src="{unsplash(img['home_hero'], 1200)}" alt="A startup team gathered around a laptop" fetchpriority="high"></div>
       <div class="float-card"><span class="ic">{icon('star')}</span><p><strong>Trusted by founders</strong>Apna Mart · Seekho · Turnip</p></div>
     </div>
   </div>
@@ -811,7 +834,7 @@ def page_post(p):
     <div class="crumbs"><a href="/">Home</a><span>/</span><a href="/blog/">Blog</a><span>/</span><span>{esc(p['categories'][0])}</span></div>
     <div class="chips" style="margin:0 0 18px">{cats}</div>
     <h1>{esc(p['title'])}</h1>
-    <div class="byline"><img src="{FOUNDER_IMG}" alt="Chinmay Nema"><div><strong>Chinmay Nema</strong><div class="meta"><span>{fmt_date(p['date'])}</span><span class="dot"></span><span>{p['read']} min read</span></div></div></div>
+    <div class="byline"><img src="{FOUNDER_AVATAR}" alt="Chinmay Nema" width="44" height="44"><div><strong>Chinmay Nema</strong><div class="meta"><span>{fmt_date(p['date'])}</span><span class="dot"></span><span>{p['read']} min read</span></div></div></div>
   </div>
 </header>
 <div class="post-cover"><img src="{unsplash(p['image'], 1600, 800)}" alt="{esc(p.get('image_alt', ''))}"></div>
@@ -821,7 +844,7 @@ def page_post(p):
 </div>
 <div class="post-foot">
   <div class="share-bar"><strong style="font-family:var(--font-head);color:var(--blue-900)">Found this useful? Share it.</strong><div class="btns">{share_links}{copy_btn}</div></div>
-  <div class="author-box"><img src="{FOUNDER_IMG}" alt="Chinmay Nema"><div><h3>Chinmay Nema</h3><p>A culture evangelist, Chinmay has advised early to mid stage startups on how they can consciously drive the desired behaviours, processes and policies to ensure that as they scale, culture becomes an asset for them instead of an impediment.</p><a class="link-arrow" href="/about/">More about Chinmay {icon('arrow')}</a></div></div>
+  <div class="author-box"><img src="{FOUNDER_AVATAR}" alt="Chinmay Nema" width="80" height="80" loading="lazy"><div><h3>Chinmay Nema</h3><p>A culture evangelist, Chinmay has advised early to mid stage startups on how they can consciously drive the desired behaviours, processes and policies to ensure that as they scale, culture becomes an asset for them instead of an impediment.</p><a class="link-arrow" href="/about/">More about Chinmay {icon('arrow')}</a></div></div>
   {nav}
 </div>
 </article>
