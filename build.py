@@ -101,6 +101,34 @@ def icon(name, cls=""):
 
 
 # ---------------------------------------------------------------- posts
+# Search-engine titles and descriptions for posts. A new post can instead set
+# 'seo_title:' and 'description:' in its own front matter.
+POST_SEO = {
+    'involve-your-team-in-building-the-org-culture': ("How to Involve Your Team in Building Your Startup's Culture",
+        'Treat org culture as a product and your team as its users. How founders can co-create culture with their team and use culture champions.'),
+    'the-right-performance-review-process-for-your-startup': ('How to Design the Right Performance Review Process for Your Startup',
+        'Why performance reviews matter at a startup, and the objectives and constraints to weigh when designing a review process that fits your team.'),
+    'use-catchphrases-to-build-org-culture': ('Use Catchphrases to Build Org Culture (with Examples)',
+        'How catchphrases align teams around goals, values and behaviours, with examples from Amazon, Pixar, Zappos and CultFit and tips to create your own.'),
+    'make-org-culture-a-daily-habit-at-your-startup': ('How to Make Org Culture a Daily Habit at Your Startup',
+        'Practical ways to turn your values into daily habits: All Hands, Slack channels, policies, rituals and culture champions.'),
+    'do-you-measure-your-org-culture': ('How to Measure Org Culture: Team NPS, Manager NPS and More',
+        "Six ways to measure your startup's org culture, from Team NPS and Manager NPS to team surveys, process adherence and onboarding scores."),
+    'founders-willingness-to-build-a-culture': ("Why a Founder's Willingness Decides a Startup's Culture",
+        "No HR policy can make up for a founder who doesn't prioritise culture. Why founder conviction is the biggest driver of org culture."),
+    'when-is-the-right-time-to-focus-on-culture': ('When Should a Startup Start Building Its Culture?',
+        'Culture takes hold from Day 1 and is hard to change later. Why founders should focus on it early, and why around 20 people is the right stage.'),
+    'there-s-nothing-called-over-communication': ("Startup Communication: Why There's No Such Thing as Over-communication",
+        'The communication channels every growing startup needs, from All Hands to one-on-ones, and tips to run them well.'),
+    'culture-is-more-than-just-a-good-work-environment': ('Company Culture Is More Than a Good Work Environment',
+        'Culture is the set of values your whole team lives every day, like being data-first or close to customers. Why it drives business success.'),
+    'how-to-define-ideal-values-behaviours-for-your-org': ('How to Define Company Values and Behaviours for Your Startup',
+        "A practical guide to defining your startup's core values and behaviours, and driving them through All Hands, feedback and onboarding."),
+    'use-product-thinking-to-build-your-org-culture': ("Use Product Thinking to Build Your Startup's Org Culture",
+        'Treat org culture like a product: your team is the customer and Team NPS the metric. Launch, measure and iterate to find the right culture.'),
+}
+
+
 def parse_post(path):
     raw = path.read_text(encoding="utf-8")
     m = re.match(r"^---\n(.*?)\n---\n(.*)$", raw, re.S)
@@ -111,17 +139,23 @@ def parse_post(path):
             meta[k.strip()] = v.strip()
     body = m.group(2).strip()
     meta["slug"] = path.stem
+    if path.stem in POST_SEO:
+        meta.setdefault("seo_title", POST_SEO[path.stem][0])
+        meta.setdefault("description", POST_SEO[path.stem][1])
     meta["date"] = dt.date.fromisoformat(meta["date"])
     meta["categories"] = [c.strip() for c in meta.get("categories", "").split(",") if c.strip()]
     words = len(re.findall(r"\w+", body))
+    meta["words"] = words
     meta["read"] = max(1, math.ceil(words / 220))
+    if "updated" in meta:
+        meta["updated"] = dt.date.fromisoformat(meta["updated"])
     html_body = markdown.markdown(body, extensions=["sane_lists", "smarty"], output_format="html5")
     html_body = html_body.replace("<p>{{habit-loop}}</p>", HABIT_LOOP)
     meta["html"] = html_body
     first = next(p for p in body.split("\n\n") if p.strip() and not p.startswith(("{{", ">", "#", "-", "*", "!")))
     plain = re.sub(r"[*_`]|\[([^\]]+)\]\([^)]+\)", lambda mm: mm.group(1) or "", first).strip()
     meta["excerpt"] = plain
-    meta["desc"] = (plain[:157] + "…") if len(plain) > 160 else plain
+    meta["desc"] = meta.get("description") or ((plain[:157] + "…") if len(plain) > 160 else plain)
     meta["url"] = f"/post/{meta['slug']}/"
     return meta
 
@@ -156,44 +190,153 @@ def fmt_date(d):
     return d.strftime("%b %-d, %Y")
 
 
+# ---------------------------------------------------------------- structured data (schema.org)
+ORG_ID = SITE_URL + "/#organization"
+PERSON_ID = SITE_URL + "/about/#chinmay-nema"
+NAMES = {"/services/": "Services", "/about/": "About", "/contact/": "Contact", "/blog/": "Blog"}
+for _p in POSTS:
+    NAMES[_p["url"]] = _p["title"]
+for _c in CATEGORIES:
+    NAMES[f"/blog/category/{slugify(_c)}/"] = _c
+
+
+def breadcrumbs(path, title):
+    if path in ("/", "/404.html") or path not in NAMES:
+        return None
+    trail = [("Home", "/")]
+    if path.startswith("/post/") or path.startswith("/blog/category/"):
+        trail.append(("Blog", "/blog/"))
+    trail.append((NAMES[path], path))
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE_URL + u} for i, (n, u) in enumerate(trail)]}
+
+
+def org_schema():
+    c = CFG["contact"]
+    return {
+        "@type": ["Organization", "ProfessionalService"],
+        "@id": ORG_ID,
+        "name": "culture eats",
+        "url": SITE_URL + "/",
+        "logo": SITE_URL + "/assets/img/logo-256.png",
+        "image": unsplash(CFG["images"]["home_hero"], 1200, 630),
+        "description": CFG["description"],
+        "slogan": "Culture is not an initiative. Culture is the enabler of all initiatives.",
+        "email": c["email"],
+        "telephone": c["phone"],
+        "areaServed": {"@type": "Country", "name": "India"},
+        "founder": {"@id": PERSON_ID},
+        "sameAs": [c["linkedin_company"]],
+        "knowsAbout": ["Organisational culture", "Startup culture", "Company values and behaviours",
+                       "Performance management", "OKRs", "Employee onboarding", "Team NPS",
+                       "Internal communication", "Culture champions"],
+    }
+
+
+def person_schema():
+    return {
+        "@type": "Person",
+        "@id": PERSON_ID,
+        "name": "Chinmay Nema",
+        "jobTitle": "Founder, culture eats",
+        "url": SITE_URL + "/about/",
+        "image": SITE_URL + "/assets/img/chinmay-nema.jpg",
+        "worksFor": {"@id": ORG_ID},
+        "sameAs": [CFG["contact"]["linkedin_founder"]],
+        "knowsAbout": ["Organisational culture", "Startup culture", "Building teams at startups"],
+    }
+
+
+def website_schema():
+    return {"@type": "WebSite", "@id": SITE_URL + "/#website", "url": SITE_URL + "/", "name": "culture eats",
+            "publisher": {"@id": ORG_ID}, "inLanguage": "en-IN"}
+
+
+def faq_schema(faqs):
+    return {"@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub("<[^>]+>", "", a)}}
+        for q, a in faqs]}
+
+
+def faq_block(faqs):
+    items = "".join(f'<details class="faq-item"><summary>{esc(q)}</summary><p>{a}</p></details>' for q, a in faqs)
+    return f'<div class="faq-list">{items}</div>'
+
+
+HOME_FAQS = [
+    ("What does an org culture consultant do for a startup?",
+     "We help founders define their organisation's Purpose, Values and Behaviours, and then make them real through "
+     "hiring, onboarding, performance feedback, rewards, OKRs, rituals and communication channels. We also train "
+     "leaders and culture champions, and set up metrics like Team NPS so you can track and improve your culture."),
+    ("When should a startup start working on its culture?",
+     "Culture takes hold from Day 1, whether you focus on it or not, and it is very hard to change later. In our "
+     "experience, around 20 team members is the right stage to start actively building it. "
+     "<a href=\"/post/when-is-the-right-time-to-focus-on-culture/\">Read more</a>."),
+    ("Which startups do you work with?",
+     "We work with founders of early and growth stage startups across India, typically teams of 10 to 300 people, "
+     "who want to build culture consciously as they scale."),
+    ("How do you measure org culture?",
+     "We use Team NPS as the north-star metric, along with Manager NPS, team surveys and a Culture Report that "
+     "tracks engagement and process adherence. <a href=\"/post/do-you-measure-your-org-culture/\">See how</a>."),
+    ("Can we pick only the services we need?",
+     "Yes. You can run an end-to-end culture design project, or choose specific services such as your org manifesto, "
+     "performance review process or communication channels. If you are unsure what to prioritise, we can advise."),
+]
+
+
 # ---------------------------------------------------------------- layout
 NAV = [("Home", "/"), ("Services", "/services/"), ("Blog", "/blog/"), ("About", "/about/")]
 
 
-def layout(title, body, *, active="", desc=None, path="/", image=None, og_type="website", extra_head=""):
+def layout(title, body, *, active="", desc=None, path="/", image=None, og_type="website", extra_head="",
+           jsonld=None, noindex=False):
     desc = desc or CFG["description"]
-    full_title = f"{title} | culture eats" if title else "culture eats | build a great culture at your startup"
+    full_title = title if title else "Org Culture Consulting for Startups in India | culture eats"
     image = image or unsplash(CFG["images"]["home_hero"], 1200, 630)
+    crumbs = breadcrumbs(path, title)
+    graph = (jsonld or []) + ([crumbs] if crumbs else [])
+    ld = ""
+    if graph:
+        ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+    robots = '<meta name="robots" content="noindex">' if noindex else '<meta name="robots" content="index, follow, max-image-preview:large">'
     nav = "".join(
         f'<li><a href="{u}"{" class=\"active\"" if active == n else ""}>{n}</a></li>' for n, u in NAV)
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(full_title)}</title>
 <meta name="description" content="{esc(desc)}">
+{robots}
 <link rel="canonical" href="{SITE_URL}{path}">
+<meta name="author" content="Chinmay Nema">
 <meta property="og:site_name" content="culture eats">
 <meta property="og:type" content="{og_type}">
-<meta property="og:title" content="{esc(title or full_title)}">
+<meta property="og:title" content="{esc(full_title)}">
+<meta property="og:locale" content="en_IN">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{SITE_URL}{path}">
 <meta property="og:image" content="{esc(image)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(full_title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{esc(image)}">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="culture eats blog" href="/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="/assets/css/style.css?v={CFG['version']}">
+{ld}
 {extra_head}
 </head>
 <body>
 <header class="site-header" id="top">
   <div class="container nav">
-    <a class="brand" href="/"><img src="/assets/img/logo-64.png" alt="" width="34" height="34">culture eats</a>
+    <a class="brand" href="/" aria-label="culture eats home"><img src="/assets/img/logo-64.png" alt="culture eats logo" width="34" height="34">culture eats</a>
     <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">{icon('menu')}</button>
     <ul class="nav-links">{nav}<li><a class="btn btn-primary" href="/contact/">Contact Us</a></li></ul>
   </div>
@@ -305,8 +448,8 @@ def page_home():
 <section class="hero">
   <div class="container hero-grid">
     <div class="reveal">
-      <h1><span class="brandline">culture eats</span><span class="sub">strategy / talent / product for breakfast</span></h1>
-      <p class="lead">Helping you build the right environment, mindset and processes at your startup</p>
+      <h1><span class="eyebrow">Org culture consulting for startups in India</span><span class="brandline">culture eats</span><span class="sub">strategy / talent / product for breakfast</span></h1>
+      <p class="lead">Helping founders build the right environment, mindset and processes at their startup</p>
       <div class="hero-ctas"><a class="btn btn-primary" href="/contact/">Contact Us {icon('arrow')}</a><a class="btn btn-ghost" href="/services/">View Detailed Services</a></div>
     </div>
     <div class="hero-visual reveal">
@@ -369,6 +512,15 @@ def page_home():
 
 <section class="section bg-soft">
   <div class="container">
+    <div class="faq-wrap">
+      <div class="reveal"><span class="eyebrow">FAQ</span><h2>Questions founders ask us</h2><p class="lead">Short answers on building culture at a startup. For anything else, <a href="/contact/">reach out</a>.</p></div>
+      <div class="reveal">{faq_block(HOME_FAQS)}</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
     <div class="section-head reveal"><div><span class="eyebrow">From the blog</span><h2>Our latest insights on how to build a desired culture</h2></div><a class="link-arrow" href="/blog/">All posts {icon('arrow')}</a></div>
     <div class="post-grid">{latest}</div>
   </div>
@@ -376,7 +528,9 @@ def page_home():
 
 {cta_band()}
 """
-    return layout("", body, active="Home", path="/")
+    return layout("", body, active="Home", path="/",
+                  desc="Org culture consulting for startup founders in India. We help 10–300 person teams define values, set up feedback, OKRs and rituals, and measure culture.",
+                  jsonld=[org_schema(), website_schema(), person_schema(), faq_schema(HOME_FAQS)])
 
 
 SERVICES = [
@@ -388,7 +542,7 @@ SERVICES = [
         ("search", "Hiring Process", "Hiring criteria, process, interview checklist, and interviewer training so that you onboard only the best people"),
         ("wallet", "Compensation Policy", "A consistent policy so that you don't make ad-hoc decisions and avoid the trickle-down issues later"),
         ("door", "Onboarding Process", "Ensure a smooth transition into your org, get them an early win, and position them for success")]),
-    ("Performance Management", "Define the philosophy of your organisation, the operating manual for everyone to follow. All the rest of the initiatives will stem from these documents. We break the philosophy into the following three components.", [
+    ("Performance Management", "Your org grows only when your people grow. Set clear goals, give fair feedback and reward consistently, through these three processes.", [
         ("target", "OKR Process", "Ensure alignment of objectives across individuals and teams and better track projects and tasks"),
         ("message", "Feedback Process", "Your org grows only when everyone grows. A robust and unbiased process focussed on the employee"),
         ("sparkles", "Rewards Policy", "A consistent and justified reward policy (increment, bonus, ESOPs) to ensure a satisfied team and low churn")]),
@@ -411,19 +565,46 @@ SERVICES = [
 ]
 
 
+SERVICE_READING = {
+    "Org Manifesto": ["how-to-define-ideal-values-behaviours-for-your-org", "use-catchphrases-to-build-org-culture"],
+    "Performance Management": ["the-right-performance-review-process-for-your-startup"],
+    "Communication Channels": ["there-s-nothing-called-over-communication"],
+    "Daily routine": ["make-org-culture-a-daily-habit-at-your-startup", "involve-your-team-in-building-the-org-culture"],
+    "Training": ["founders-willingness-to-build-a-culture"],
+    "Culture Metrics": ["do-you-measure-your-org-culture", "use-product-thinking-to-build-your-org-culture"],
+}
+
+
+def services_schema():
+    org = org_schema()
+    org["hasOfferCatalog"] = {"@type": "OfferCatalog", "name": "Org culture consulting services", "itemListElement": [
+        {"@type": "OfferCatalog", "name": t, "description": d, "itemListElement": [
+            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": ct, "description": cd,
+                                                "areaServed": {"@type": "Country", "name": "India"}}}
+            for _, ct, cd in cards]}
+        for t, d, cards in SERVICES]}
+    return org
+
+
 def page_services():
+    by_slug = {p["slug"]: p for p in POSTS}
     nav = "".join(f'<li><a href="#{slugify(t)}">{i+1}. {t}</a></li>' for i, (t, _, _) in enumerate(SERVICES))
     secs = ""
     for i, (t, d, cards) in enumerate(SERVICES):
         cards_html = "".join(f'<div class="svc-card"><div class="ic">{icon(ic)}</div><h3>{ct}</h3><p>{esc(cd)}</p></div>' for ic, ct, cd in cards)
-        secs += f'<section class="svc reveal" id="{slugify(t)}"><div class="svc-head"><span class="n">{i+1}</span><div><h2>{t}</h2><p>{esc(d)}</p></div></div><div class="svc-cards">{cards_html}</div></section>'
+        reading = [by_slug[s] for s in SERVICE_READING.get(t, []) if s in by_slug]
+        read_html = ""
+        if reading:
+            links = " · ".join(f'<a href="{p["url"]}">{esc(p["title"])}</a>' for p in reading)
+            read_html = f'<p class="svc-read">{icon("book")}<span>Related reading: {links}</span></p>'
+        secs += f'<section class="svc reveal" id="{slugify(t)}"><div class="svc-head"><span class="n">{i+1}</span><div><h2>{t}</h2><p>{esc(d)}</p></div></div><div class="svc-cards">{cards_html}</div>{read_html}</section>'
     body = f"""
 <section class="page-hero">
   <img class="bgimg" src="{unsplash(CFG['images']['services_hero'], 1800)}" alt="">
   <div class="container">
-    <span class="eyebrow">What we do</span>
-    <h1>Services</h1>
-    <p class="lead">We offer end-to-end services to help you build the most suitable culture for your organisation and consequently, a great and lasting company. We first understand your organisation, business requirements, current culture, speak to your team members and then design and implement a solution that caters to your unique needs.</p>
+    <span class="eyebrow">Services</span>
+    <h1>Org culture consulting for startups</h1>
+    <p class="lead">We offer end-to-end services to help startups build the most suitable culture for their organisation and, consequently, a great and lasting company. We first understand your organisation, business requirements, current culture, speak to your team members and then design and implement a solution that caters to your unique needs.</p>
   </div>
 </section>
 <section class="section-sm bg-soft">
@@ -442,8 +623,9 @@ def page_services():
 </section>
 {cta_band()}
 """
-    return layout("services", body, active="Services", path="/services/",
-                  desc="End-to-end services to help you build the most suitable culture for your organisation: org manifesto, hiring and onboarding, performance management, communication, rituals, training and culture metrics.",
+    return layout("Startup Culture Consulting Services | culture eats", body, active="Services", path="/services/",
+                  desc="Culture consulting for Indian startups: values and org manifesto, hiring and onboarding, OKRs and performance reviews, rituals, training and Team NPS.",
+                  jsonld=[services_schema()],
                   image=unsplash(CFG["images"]["services_hero"], 1200, 630))
 
 
@@ -451,7 +633,7 @@ def page_about():
     body = f"""
 <section class="page-hero">
   <img class="bgimg" src="{unsplash(CFG['images']['about_hero'], 1800)}" alt="">
-  <div class="container"><span class="eyebrow">Who we are</span><h1>About Us</h1><p class="lead">We help founders define and build the desired org culture to succeed in their business</p></div>
+  <div class="container"><span class="eyebrow">About us</span><h1>About culture eats</h1><p class="lead">We help founders define and build the desired org culture to succeed in their business</p></div>
 </section>
 <section class="section">
   <div class="container">
@@ -468,8 +650,9 @@ def page_about():
 <section class="section"><div class="container">{founder_block()}</div></section>
 {cta_band()}
 """
-    return layout("about", body, active="About", path="/about/",
-                  desc="We help founders define and build the desired org culture to succeed in their business",
+    return layout("About culture eats & Chinmay Nema, Startup Culture Consultant", body, active="About", path="/about/",
+                  desc="culture eats helps founders define and build the org culture they need to succeed. Meet founder Chinmay Nema, ex-CultFit and co-founder of Zecko.",
+                  jsonld=[{"@type": "AboutPage", "url": SITE_URL + "/about/", "about": {"@id": ORG_ID}}, person_schema(), org_schema()],
                   image=unsplash(CFG["images"]["about_hero"], 1200, 630))
 
 
@@ -478,7 +661,7 @@ def page_contact():
     body = f"""
 <section class="page-hero">
   <img class="bgimg" src="{unsplash(CFG['images']['contact_hero'], 1800)}" alt="">
-  <div class="container"><span class="eyebrow">Let's talk</span><h1>Contact</h1><p class="lead">We would love to help you on your journey as you build a culture for a lasting organisation. Reach out to discuss how we can partner with you. Or maybe just to chat about Culture over coffee.</p></div>
+  <div class="container"><span class="eyebrow">Contact</span><h1>Let's talk about your startup's culture</h1><p class="lead">We would love to help you on your journey as you build a culture for a lasting organisation. Reach out to discuss how we can partner with you. Or maybe just to chat about Culture over coffee.</p></div>
 </section>
 <section class="section">
   <div class="container contact-grid">
@@ -508,9 +691,21 @@ def page_contact():
   </div>
 </section>
 """
-    return layout("contact", body, active="", path="/contact/",
-                  desc="Reach out to discuss how we can partner with you. Or maybe just to chat about Culture over coffee.",
+    return layout("Contact culture eats | Talk to a Startup Culture Consultant", body, active="", path="/contact/",
+                  desc="Building culture at your startup? Talk to culture eats about values, performance reviews, rituals and more. Or just chat about culture over coffee.",
+                  jsonld=[{"@type": "ContactPage", "url": SITE_URL + "/contact/", "about": {"@id": ORG_ID}}, org_schema()],
                   image=unsplash(CFG["images"]["contact_hero"], 1200, 630))
+
+
+CAT_DESC = {
+    "Culture Foundations": "Why culture matters at a startup, when to start building it, and the founder's role in it.",
+    "Values & Behaviours": "How to define your startup's values and behaviours and make them stick.",
+    "Communication": "Communication channels and habits that keep a growing startup aligned.",
+    "Rituals & Habits": "Rituals, policies and daily habits that turn culture into how work gets done.",
+    "Team & Engagement": "Involving your team and culture champions in building your org culture.",
+    "Performance & Growth": "Designing performance reviews and feedback processes for startups.",
+    "Measuring Culture": "How to measure org culture with Team NPS, Manager NPS and surveys.",
+}
 
 
 def blog_chips(active):
@@ -533,8 +728,8 @@ def page_blog(cat=None):
   <div class="body"><span class="badge">Latest</span><h2>{esc(f['title'])}</h2><p>{esc(f['excerpt'])}</p>
   <div class="meta"><span>{', '.join(f['categories'])}</span><span class="dot"></span><span>{fmt_date(f['date'])}</span><span class="dot"></span><span>{f['read']} min read</span></div></div>
 </a>"""
-    title = cat or "Blog"
-    lead = "Our latest insights on how to build a desired culture"
+    title = cat or "Org culture insights for startup founders"
+    lead = CAT_DESC.get(cat, "Our latest insights on how to build a desired culture") if cat else "Our latest insights on how to build a desired culture at your startup"
     path = "/blog/" if cat is None else f"/blog/category/{slugify(cat)}/"
     body = f"""
 <section class="post-hero" style="padding-bottom:40px">
@@ -556,8 +751,12 @@ def page_blog(cat=None):
 </section>
 {cta_band()}
 """
-    return layout(title if cat else "blog", body, active="Blog", path=path,
-                  desc=lead + (f" — posts on {cat}" if cat else ""))
+    full = f"{cat}: Startup Culture Articles | culture eats" if cat else "Org Culture Blog for Startup Founders | culture eats"
+    desc = lead if cat else "Practical ideas for startup founders on building org culture: values, rituals, performance reviews, communication and culture metrics."
+    items = [{"@type": "ListItem", "position": i + 1, "url": SITE_URL + p["url"], "name": p["title"]} for i, p in enumerate(posts)]
+    schema = [{"@type": "CollectionPage" if cat else "Blog", "url": SITE_URL + path, "name": full.split(" | ")[0],
+               "publisher": {"@id": ORG_ID}, "mainEntity": {"@type": "ItemList", "itemListElement": items}}]
+    return layout(full, body, active="Blog", path=path, desc=desc, jsonld=schema)
 
 
 def related_posts(p, n=3):
@@ -596,11 +795,15 @@ def page_post(p):
     nav += f'<a href="{older["url"]}"><small>← Previous post</small>{esc(older["title"])}</a>' if older else "<span></span>"
     nav += f'<a class="next" href="{newer["url"]}"><small>Next post →</small>{esc(newer["title"])}</a>' if newer else "<span></span>"
     nav += "</nav>"
-    ld = json.dumps({
-        "@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"],
-        "datePublished": p["date"].isoformat(), "author": {"@type": "Person", "name": "Chinmay Nema"},
-        "image": unsplash(p["image"], 1200, 630), "mainEntityOfPage": url,
-        "publisher": {"@type": "Organization", "name": "culture eats"}})
+    post_ld = {
+        "@type": "BlogPosting", "headline": p.get("seo_title", p["title"])[:110], "name": p["title"],
+        "description": p["desc"], "datePublished": p["date"].isoformat(),
+        "dateModified": p.get("updated", p["date"]).isoformat(),
+        "author": {"@type": "Person", "@id": PERSON_ID, "name": "Chinmay Nema", "url": SITE_URL + "/about/"},
+        "publisher": {"@id": ORG_ID}, "image": unsplash(p["image"], 1200, 630),
+        "mainEntityOfPage": url, "articleSection": p["categories"][0] if p["categories"] else None,
+        "keywords": ", ".join(p["categories"] + ["org culture", "startup culture"]), "inLanguage": "en-IN",
+        "wordCount": p["words"]}
     body = f"""
 <article>
 <header class="post-hero">
@@ -631,16 +834,18 @@ def page_post(p):
 </section>
 {cta_band()}
 """
-    return layout(p["title"], body, active="Blog", path=p["url"], desc=p["desc"],
+    seo = p.get("seo_title", p["title"])
+    return layout(seo if len(seo) > 55 else seo + " | culture eats", body, active="Blog", path=p["url"], desc=p["desc"],
                   image=unsplash(p["image"], 1200, 630), og_type="article",
-                  extra_head=f'<script type="application/ld+json">{ld}</script>')
+                  jsonld=[post_ld, {"@id": ORG_ID, "@type": ["Organization", "ProfessionalService"], "name": "culture eats", "url": SITE_URL + "/", "logo": SITE_URL + "/assets/img/logo-256.png"}],
+                  extra_head=f'<meta property="article:published_time" content="{p["date"].isoformat()}">')
 
 
 def page_404():
     body = f"""<section class="section center"><div class="container narrow" style="margin:0 auto">
 <span class="eyebrow">404</span><h1>This page took a coffee break</h1><p class="lead">The page you're looking for doesn't exist or has moved.</p>
 <div class="hero-ctas" style="justify-content:center"><a class="btn btn-primary" href="/">Go home</a><a class="btn btn-ghost" href="/blog/">Read the blog</a></div></div></section>"""
-    return layout("Page not found", body, path="/404.html")
+    return layout("Page not found | culture eats", body, path="/404.html", noindex=True)
 
 
 def feed():
@@ -652,7 +857,14 @@ def feed():
 
 
 def sitemap(paths):
-    urls = "".join(f"<url><loc>{SITE_URL}{p}</loc></url>" for p in paths)
+    last = {p["url"]: p.get("updated", p["date"]).isoformat() for p in POSTS}
+    newest = max(last.values())
+    today = dt.date.today().isoformat()
+    def lm(path):
+        if path in last:
+            return last[path]
+        return newest if path.startswith("/blog") else today
+    urls = "".join(f"<url><loc>{SITE_URL}{p}</loc><lastmod>{lm(p)}</lastmod></url>" for p in paths)
     return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
 
 
