@@ -391,3 +391,12 @@ a.ccard:hover{border-color:var(--blue-500);color:inherit}
 .svc-read{display:flex;gap:10px;align-items:flex-start;margin:18px 0 0;font-size:.93rem;color:var(--ink-3)}
 .svc-read svg{flex:none;width:18px;height:18px;margin-top:3px;color:var(--blue-600)}
 @media (max-width:860px){.faq-wrap{grid-template-columns:1fr;gap:24px}}
+
+/* discuss prompt (replaces comments) */
+.discuss{max-width:720px;margin:0 auto;padding:0 24px 48px}
+.discuss-card{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--blue-900);color:#fff;border-radius:20px;padding:28px 32px}
+.discuss-card h2{color:#fff;font-size:1.4rem;margin:0 0 6px}
+.discuss-card p{margin:0;color:rgba(255,255,255,.82);max-width:380px}
+.discuss-btns{display:flex;gap:10px;flex-wrap:wrap}
+.discuss-card .btn-ghost{background:transparent;border-color:rgba(255,255,255,.45);color:#fff}
+.discuss-card .btn-ghost:hover{border-color:#fff;color:#fff}
