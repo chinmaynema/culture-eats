@@ -807,12 +807,12 @@ def page_post(p):
     copy_btn = f'<button class="share-btn" data-copy="{url}" aria-label="Copy link" title="Copy link">{icon("link")}</button>'
     cats = "".join(f'<a class="chip" href="/blog/category/{slugify(c)}/">{esc(c)}</a>' for c in p["categories"])
     rel = "".join(post_card(q) for q in related_posts(p))
-    g = CFG.get("giscus", {})
-    if g.get("repo_id") and g.get("category_id"):
-        comments = f"""<section class="comments" id="comments"><h2 style="font-size:1.5rem">Comments</h2>
-<script src="https://giscus.app/client.js" data-repo="{g['repo']}" data-repo-id="{g['repo_id']}" data-category="{g['category']}" data-category-id="{g['category_id']}" data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="light" data-lang="en" data-loading="lazy" crossorigin="anonymous" async></script></section>"""
-    else:
-        comments = ""
+    c = CFG["contact"]
+    subject = quote("About your post: " + p["title"], safe="")
+    comments = f"""<section class="discuss" id="discuss"><div class="discuss-card">
+  <div><h2>Let's discuss</h2><p>Have a thought, a question or a different experience with this at your startup? I'd love to hear it.</p></div>
+  <div class="discuss-btns"><a class="btn btn-primary" href="{c['linkedin_founder']}" target="_blank" rel="noopener">{icon('linkedin')} Message me on LinkedIn</a><a class="btn btn-ghost" href="mailto:{c['email']}?subject={subject}">{icon('mail')} Email me</a></div>
+</div></section>"""
     nav = '<nav class="post-nav">'
     nav += f'<a href="{older["url"]}"><small>← Previous post</small>{esc(older["title"])}</a>' if older else "<span></span>"
     nav += f'<a class="next" href="{newer["url"]}"><small>Next post →</small>{esc(newer["title"])}</a>' if newer else "<span></span>"
