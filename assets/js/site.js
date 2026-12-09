@@ -72,7 +72,7 @@
       fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
         .then(function (r) { return r.json(); })
         .then(function (d) {
-          if (d && d.success) { ok.classList.add('show'); form.reset(); } else { err.classList.add('show'); }
+          if (d && d.success) { ok.classList.add('show'); form.reset(); if (window.gtag) gtag('event', 'generate_lead', { form_name: 'contact' }); } else { err.classList.add('show'); }
         })
         .catch(function () { err.classList.add('show'); })
         .then(function () { btn.disabled = false; btn.style.opacity = ''; ok.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
