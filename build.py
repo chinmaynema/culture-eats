@@ -355,6 +355,8 @@ def layout(title, body, *, active="", desc=None, path="/", image=None, og_type="
 <link rel="stylesheet" href="/assets/css/style.css?v={CFG['version']}">
 {ld}
 {extra_head}
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-75LVN22997"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-75LVN22997');</script>
 </head>
 <body>
 <header class="site-header" id="top">
