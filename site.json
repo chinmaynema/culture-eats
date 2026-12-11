@@ -1,6 +1,6 @@
 {
   "url": "https://www.cultureeats.co",
-  "version": "7",
+  "version": "8",
   "description": "Org culture consulting for startup founders in India: define values, set up feedback, OKRs and rituals, train leaders and measure culture with Team NPS.",
   "contact": {
     "email": "hello.cultureeats@gmail.com",
@@ -9,12 +9,12 @@
     "linkedin_founder": "https://www.linkedin.com/in/chinmay-nema/"
   },
   "images": {
-    "home_hero": "pexels:7581117",
+    "home_hero": "photo-1714976326749-a51805fa9c20",
     "home_band": "pexels:32866724",
     "cta": "pexels:15030654",
     "services_hero": "pexels:4623461",
     "about_hero": "pexels:4623523",
-    "about_belief": "pexels:7413864",
+    "about_belief": "photo-1681949287382-052ea3954a51",
     "contact_hero": "pexels:3867842"
   },
   "giscus": {
