@@ -84,7 +84,7 @@ p{margin:0 0 1em}
 .hero .lead{max-width:520px;margin-bottom:32px}
 .hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
 .hero-visual{position:relative}
-.hero-visual .photo{border-radius:28px;overflow:hidden;box-shadow:var(--shadow-lg);aspect-ratio:4/4.3}
+.hero-visual .photo{border-radius:28px;overflow:hidden;box-shadow:var(--shadow-lg);aspect-ratio:5/4}
 .hero-visual .photo img{width:100%;height:100%;object-fit:cover}
 .hero-visual .blob{position:absolute;inset:auto -40px -40px auto;width:220px;height:220px;border-radius:50%;background:var(--amber);opacity:.18;z-index:-1}
 .hero-visual .blob2{position:absolute;inset:-30px auto auto -30px;width:140px;height:140px;border-radius:32px;background:var(--blue-500);opacity:.12;z-index:-1;transform:rotate(18deg)}
