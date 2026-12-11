@@ -478,7 +478,7 @@ def page_home():
     </div>
     <div class="hero-visual reveal">
       <span class="blob"></span><span class="blob2"></span>
-      <div class="photo"><img src="{unsplash(img['home_hero'], 1200)}" alt="A smiling team of young colleagues" fetchpriority="high"></div>
+      <div class="photo"><img src="{unsplash(img['home_hero'], 1200)}" alt="A confident startup team in their office" fetchpriority="high"></div>
       <div class="float-card"><span class="ic">{icon('star')}</span><p><strong>Trusted by founders</strong>Apna Mart · Seekho · Turnip</p></div>
     </div>
   </div>
