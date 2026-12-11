@@ -138,15 +138,15 @@ POST_SEO = {
 POST_IMAGES = {
     'involve-your-team-in-building-the-org-culture': ('pexels:4623462', 'A team discussing ideas on a wall of sticky notes'),
     'the-right-performance-review-process-for-your-startup': ('pexels:4308164', 'Two colleagues discussing notes at a wooden table'),
-    'use-catchphrases-to-build-org-culture': ('pexels:4623488', 'A team writing ideas on a glass board'),
+    'use-catchphrases-to-build-org-culture': ('photo-1702047109910-43af92894dc1', 'A team bumping fists together over a table'),
     'make-org-culture-a-daily-habit-at-your-startup': ('pexels:16323438', 'A team working on laptops in an open office'),
-    'do-you-measure-your-org-culture': ('pexels:7413857', 'Colleagues in a brainstorming session'),
+    'do-you-measure-your-org-culture': ('photo-1758873269317-51888e824b28', 'A team discussing notes around an office table'),
     'founders-willingness-to-build-a-culture': ('pexels:4623507', 'Colleagues shaking hands across a meeting table'),
-    'when-is-the-right-time-to-focus-on-culture': ('pexels:18067562', 'A small team working together on a laptop'),
+    'when-is-the-right-time-to-focus-on-culture': ('photo-1781246212288-7fa538344718', 'A startup team meeting around a conference table with laptops'),
     'there-s-nothing-called-over-communication': ('pexels:7413887', 'Colleagues laughing together in a meeting'),
     'culture-is-more-than-just-a-good-work-environment': ('pexels:7658270', 'Three colleagues smiling in the office'),
-    'how-to-define-ideal-values-behaviours-for-your-org': ('pexels:7580826', 'Colleagues in a discussion in the office'),
-    'use-product-thinking-to-build-your-org-culture': ('pexels:4623464', 'A colleague mapping ideas on a sticky-note wall'),
+    'how-to-define-ideal-values-behaviours-for-your-org': ('photo-1758873268631-fa944fc5cad2', 'Four colleagues standing together in their office'),
+    'use-product-thinking-to-build-your-org-culture': ('photo-1787647559651-feeb17fb13d1', 'A product team reviewing colour swatches and designs'),
 }
 
 
@@ -478,7 +478,7 @@ def page_home():
     </div>
     <div class="hero-visual reveal">
       <span class="blob"></span><span class="blob2"></span>
-      <div class="photo"><img src="{unsplash(img['home_hero'], 1200)}" alt="A confident startup team in their office" fetchpriority="high"></div>
+      <div class="photo"><img src="{unsplash(img['home_hero'], 1200)}" alt="A startup team working together on a laptop" fetchpriority="high"></div>
       <div class="float-card"><span class="ic">{icon('star')}</span><p><strong>Trusted by founders</strong>Apna Mart · Seekho · Turnip</p></div>
     </div>
   </div>
@@ -666,7 +666,7 @@ def page_about():
 </section>
 <section class="section bg-soft">
   <div class="container belief">
-    <img class="reveal" src="{unsplash(CFG['images']['about_belief'], 1200)}" alt="A team in a working session" loading="lazy">
+    <img class="reveal" src="{unsplash(CFG['images']['about_belief'], 1200)}" alt="A team discussing ideas at a whiteboard" loading="lazy">
     <div class="reveal"><span class="eyebrow">What we believe</span><p class="lead" style="color:var(--ink)">We truly believe in the power of a purpose-driven, value-aligned team working in a conducive environment. We believe it is the most important ingredient to build a lasting company. We know it is difficult to build the desired culture and that founders end up focussing more on the business / product. Hence, we went out and created a playbook for you, so that your org culture is just another product that we can help you build. We are very excited to help shape teams and cultures that will build the future.</p>
     <a class="btn btn-primary" href="/services/">View Detailed Services {icon('arrow')}</a></div>
   </div>
